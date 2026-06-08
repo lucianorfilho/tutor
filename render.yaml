@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: tutor
+    env: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SECRET_KEY
+        sync: false
