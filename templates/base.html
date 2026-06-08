@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EstudaMais – Tutor Coruja</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🦉</span>
+        <span class="logo-text">EstudaMais</span>
+      </div>
+      <p class="header-tagline">Seu tutor de matemática do 5º ano</p>
+    </div>
+  </header>
+
+  <main class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>🦉 Tutor Coruja – Aprendizado inteligente para o futuro 🚀</p>
+  </footer>
+
+</body>
+</html>

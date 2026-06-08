@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if resultado %}
+  <!-- RESULTADO FINAL -->
+  <div class="result-header">
+    <div class="owl-avatar big">{{ emoji }}</div>
+    <div>
+      <h2>{{ mensagem }}</h2>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="score-box nivel-{{ nivel }}">
+      <div class="score-number">{{ acertos }}/{{ total }}</div>
+      <div class="score-percent">{{ percentual }}% de acertos</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar" style="width: {{ percentual }}%"></div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px; margin-bottom:12px;">Revisão das questões:</h3>
+
+    {% for r in respostas %}
+      <div class="questao-card {{ 'acerto' if r.acertou else 'erro' }}">
+        <strong>Questão {{ r.numero }}</strong>
+        <p style="margin:6px 0;">{{ r.enunciado }}</p>
+        <p>
+          Sua resposta: <strong>{{ r.resposta_aluno }}</strong> &nbsp;|&nbsp;
+          Correta: <strong>{{ r.resposta_correta }}</strong>
+          {{ '✅' if r.acertou else '❌' }}
+        </p>
+        <p class="explicacao">{{ r.explicacao }}</p>
+      </div>
+    {% endfor %}
+
+    <div style="display:flex; gap:12px; margin-top:24px; flex-wrap:wrap;">
+      <a href="/quiz" class="btn btn-secondary" style="width:auto; padding:12px 24px;">
+        🔄 Novo Quiz
+      </a>
+      <a href="{{ url_for('index') }}" class="btn btn-outline">
+        🏠 Início
+      </a>
+    </div>
+  </div>
+
+{% else %}
+  <!-- PERGUNTA ATUAL -->
+  <div class="quiz-topbar">
+    <span>🦉 Quiz da Tutor</span>
+    <span>Questão {{ atual }} de {{ total }}</span>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" style="width: {{ progresso }}%"></div>
+  </div>
+
+  <div class="card">
+    <div class="questao-numero">Questão {{ atual }}</div>
+    <h3 class="enunciado">{{ questao.enunciado }}</h3>
+
+    <form method="POST" action="/quiz/pergunta">
+      <div class="alternativas">
+        {% for letra, texto in questao.alternativas.items() %}
+          <label class="alternativa-label">
+            <input type="radio" name="resposta" value="{{ letra }}" required>
+            <span class="alternativa-box">
+              <span class="letra">{{ letra }}</span>
+              <span class="texto">{{ texto }}</span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-top:24px;">
+        Confirmar resposta →
+      </button>
+    </form>
+  </div>
+{% endif %}
+
+{% endblock %}

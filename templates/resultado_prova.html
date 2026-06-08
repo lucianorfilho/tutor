@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="result-header">
+  <div class="owl-avatar big">🦉</div>
+  <div>
+    {% if tipo_documento == 'exercicio' %}
+      <h2>Resolução do exercício – {{ ano }}</h2>
+      <p>Matemática • Tutor Coruja</p>
+    {% else %}
+      <h2>Correção da prova – {{ ano }}</h2>
+      <p>Matemática • Tutor Coruja</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="correcao-conteudo">
+    {% set blocos = correcao.split('---') %}
+    {% for bloco in blocos %}
+      {% if bloco.strip() %}
+        <div class="questao-card
+          {% if 'ACERTOU' in bloco %}acerto
+          {% elif 'ERROU' in bloco %}erro
+          {% elif 'Resposta:' in bloco %}exercicio
+          {% endif %}">
+          <pre>{{ bloco.strip() }}</pre>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <a href="{{ url_for('index') }}"
+     class="btn btn-outline"
+     style="margin-top:24px; display:inline-block;">
+    🏠 Voltar para o início
+  </a>
+</div>
+
+{% endblock %}

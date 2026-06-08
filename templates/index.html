@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+  <div class="owl-hero">
+    <div class="owl-avatar">🦉</div>
+    <div class="owl-speech">
+      <p>Oi! Eu sou a <strong>Tutor</strong>, sua coruja professora de matemática!</p>
+      <p>O que você quer fazer hoje?</p>
+    </div>
+  </div>
+</div>
+
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn {% if aba_ativa != 'quiz' %}active{% endif %}"
+            onclick="showTab('prova', this)">
+      📄 Corrigir Prova
+    </button>
+    <button class="tab-btn {% if aba_ativa == 'quiz' %}active{% endif %}"
+            onclick="showTab('quiz', this)">
+      📚 Estudar com Quiz
+    </button>
+  </div>
+
+<!-- TAB 1: CORRIGIR PROVA OU EXERCÍCIO -->
+<div class="tab-panel {% if aba_ativa != 'quiz' %}active{% endif %}" id="tab-prova">
+  <div class="card">
+    <h2 class="card-title">📄 Corrigir Prova ou Exercício</h2>
+    <p class="card-desc">
+      Envie uma foto ou PDF da prova ou exercício e eu analiso tudo com explicações!
+    </p>
+
+    {% if erro_prova %}
+      <div class="alert error">{{ erro_prova }}</div>
+    {% endif %}
+
+    <form method="POST" action="/corrigir" enctype="multipart/form-data">
+
+      <div class="form-group">
+        <label for="ano_escolar">Ano escolar</label>
+        <select id="ano_escolar" name="ano_escolar">
+          <option>5º ano</option>
+        </select>
+      </div>
+
+      <!-- NOVO: tipo de documento -->
+      <div class="form-group">
+        <label>O que você está enviando?</label>
+        <div class="tipo-group">
+          <label class="tipo-card" id="label-prova">
+            <input type="radio" name="tipo_documento" value="prova" checked
+                   onchange="selecionarTipo('prova')">
+            <span class="tipo-icon">📝</span>
+            <span class="tipo-titulo">Prova</span>
+            <span class="tipo-desc">Quero saber o que errei e o que acertei</span>
+          </label>
+          <label class="tipo-card" id="label-exercicio">
+            <input type="radio" name="tipo_documento" value="exercicio"
+                   onchange="selecionarTipo('exercicio')">
+            <span class="tipo-icon">📚</span>
+            <span class="tipo-titulo">Exercício / Lista</span>
+            <span class="tipo-desc">Preciso de ajuda para resolver ou entender</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Arquivo</label>
+        <div class="upload-box" id="uploadBoxProva"
+             onclick="document.getElementById('arquivo_prova').click()">
+          <div class="upload-icon">📎</div>
+          <p id="labelProva">Arraste o arquivo aqui ou clique para selecionar</p>
+          <p class="upload-hint">PDF, JPG ou PNG – até 16 MB</p>
+          <input type="file" id="arquivo_prova" name="prova"
+                 accept=".pdf,.png,.jpg,.jpeg" required
+                 onchange="showFilename(this, 'labelProva')">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        🔍 Analisar
+      </button>
+    </form>
+  </div>
+</div>
+
+  <!-- TAB 2: QUIZ -->
+  <div class="tab-panel {% if aba_ativa == 'quiz' %}active{% endif %}" id="tab-quiz">
+    <div class="card">
+      <h2 class="card-title">📚 Gerar Quiz de Estudos</h2>
+      <p class="card-desc">
+        Escolha os tópicos e eu crio um simulado de 10 questões alinhadas à BNCC!
+      </p>
+
+      {% if erro_quiz %}
+        <div class="alert error">{{ erro_quiz }}</div>
+      {% endif %}
+
+      <form method="POST" action="/quiz" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="ano_escolar_quiz">Ano escolar</label>
+          <select id="ano_escolar_quiz" name="ano_escolar_quiz">
+            <option>5º ano</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Como prefere informar os tópicos?</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="opcao_topicos" value="texto" checked
+                     onchange="toggleTopicos('texto')">
+              ✏️ Digitar os tópicos
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="opcao_topicos" value="imagem"
+                     onchange="toggleTopicos('imagem')">
+              🖼️ Enviar imagem com tópicos
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" id="grupo_texto_topicos">
+          <label for="topicos_texto">Tópicos (separados por vírgula)</label>
+          <textarea id="topicos_texto" name="topicos_texto" rows="3"
+                    placeholder="Ex: frações, geometria plana, triângulos, números decimais">
+          </textarea>
+        </div>
+
+        <div class="form-group hidden" id="grupo_img_topicos">
+          <label>Imagem com a lista de tópicos</label>
+          <div class="upload-box" id="uploadBoxTopicos"
+               onclick="document.getElementById('img_topicos').click()">
+            <div class="upload-icon">🖼️</div>
+            <p id="labelTopicos">Clique para selecionar ou arraste aqui</p>
+            <p class="upload-hint">JPG ou PNG</p>
+            <input type="file" id="img_topicos" name="img_topicos"
+                   accept=".png,.jpg,.jpeg"
+                   onchange="showFilename(this, 'labelTopicos')">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-secondary">
+          🎯 Gerar Quiz de 10 Questões
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(tab, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleTopicos(tipo) {
+    document.getElementById('grupo_texto_topicos').classList.toggle('hidden', tipo !== 'texto');
+    document.getElementById('grupo_img_topicos').classList.toggle('hidden', tipo !== 'imagem');
+  }
+
+  function showFilename(input, labelId) {
+    if (input.files && input.files[0]) {
+      document.getElementById(labelId).textContent = '✅ ' + input.files[0].name;
+    }
+  }
+
+  function selecionarTipo(tipo) {
+  document.getElementById('label-prova').classList.toggle('selected', tipo === 'prova');
+  document.getElementById('label-exercicio').classList.toggle('selected', tipo === 'exercicio');
+  }
+
+  // Inicializa com "prova" selecionado visualmente
+  document.addEventListener('DOMContentLoaded', function() {
+    selecionarTipo('prova');
+  });
+</script>
+
+{% endblock %}
